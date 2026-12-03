@@ -139,7 +139,7 @@ if (targetHostsList.find(str => urlsEqual(hostname, str))) {
 	left: 0,
 	right: 0,
 	background: bgColor,
-	zIndex: 1000,
+	zIndex: 3000, // greater than youtube's search
 	fontSize: "large",
   });
   
