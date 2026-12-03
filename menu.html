@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+  <body>
+	<h1 id="title">Productivity add-on</h1>
+	<div id="menu">
+      <a href="#websites-menu">Webistes</a>
+	  <div id="bar-vl"></div>
+      <a href="#tasks-menu">Tasks</a>
+	</div>
+	<div id="websites-menu" class="tab-content">
+	  <input type="text" class="first-input" id="website-url-input" name="website-url-input" placeholder="Enter the website url"/>
+	  <div id="full-path-menu">
+		<input type="checkbox" id="full-url-path" name="full-url-path"/>
+		<span id="full-url-path-label">Match full path</span>
+	  </div>
+	  <input type="button" class="input-button" id="add-website" name="add-website" value="Add website"/>
+	  <div class="message" id="add-website-msg"></div>
+	  <span>bad websites:</span>
+	  <div class="items-list" id="websites-list">
+		<span>www.google.com</span>
+		<span>www.yandex.ru</span>
+	  </div>
+	</div>
+	<div id="tasks-menu" class="tab-content">
+	  <input type="textarea" id="task-input" class="first-input" name="task-input" placeholder="Task description"/>
+	  <input type="button" id="add-task" name="add-task" value="Add task"/>
+	  <div id="add-task-msg" class="message"></div>
+	  <span>active tasks:</span>
+	  <div id="websites-list" class="items-list">
+		<span>Wash dishes</span>
+		<span>Do laundry</span>
+	  </div>
+	</div>
+
+	<style>
+	  * {
+		  background: #222;
+		  color: #fff;
+	  }
+
+	  body {
+		  padding: 8px;
+	  }
+	  
+	  #title {
+		  font-size: 16px;
+		  font-weight: bold;
+		  width: 100%;
+		  text-align: center;
+		  margin-bottom: 12px;
+	  }
+	  .tab-content {
+		  display: none;
+	  }
+	  .tab-content:target {
+		  display: flex;
+		  flex-direction: column;
+		  gap: 4px;
+	  }
+	  
+	  #menu {
+		  display: flex;
+		  flex-grow: 1;
+		  border: solid 1px #fff;
+		  border-radius: 4px;
+		  background: #8E1523;
+		  margin-bottom: 8px;
+	  }
+	  #menu a {
+		  min-width: 100px;
+		  text-align: center;
+		  background: #8E1523;
+		  color: #fff;
+		  text-decoration: none;
+		  cursor: pointer;
+		  padding: 0 10px;
+	  }
+	  
+	  #bar-vl {
+		  background: #fff;
+		  width: 1px;
+	  }
+	  #full-path-menu {
+		  display: flex;
+		  justify-content: start;
+		  align-items: center;
+	  }
+	  #full-url-path-label {
+		  font-size: 12px;
+	  }
+	  
+	  .message {
+		  display: none;
+	  }
+	  .items-list {
+		  border: solid 1px #fff;
+		  border-radius: 4px;
+		  display: flex;
+		  flex-direction: column;
+		  padding: 2px 4px;
+	  }
+	</style>
+  </body>
+</html>
