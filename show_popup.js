@@ -12,7 +12,20 @@ function urlsEqual(url1, url2) {
 
 function taskItem(task) {
   const el = document.createElement("li");
-  el.textContent = task;
+  el.style.display = "flex";
+  el.style.justifyContent = "space-between";
+  const textElement = document.createElement("span");
+  textElement.textContent = task.task;
+
+  const createdAt = new Date(task.createdAt);
+  const createdAtText = createdAt.toLocaleTimeString("en-US");
+  const createdAtElement = document.createElement("time");
+  createdAtElement.dateTime = createdAtText;
+  createdAtElement.textContent = createdAtText;
+
+  el.appendChild(textElement);
+  el.appendChild(createdAtElement);
+  
   return el;
 }
 
@@ -44,8 +57,70 @@ function closeButton(popUp, delay) {
   return el;
 }
 
-// if (targetHostsList.find(str => urlsEqual(hostname, str))) {
-if (true) {
+function generateId(taskString) {
+  return digest("SHA-256", `${Date.now()}:${taskString}`);
+}
+
+const dbName = "productivity";
+const objectStoreName = "tasks";
+const idKeyPathName = "id";
+
+async function getTasksData(db) {
+  return new Promise(function (resolve, reject) {
+	const tx = db.transaction(objectStoreName, "readonly");
+	const store = tx.objectStore(objectStoreName);
+	
+	const request = store.getAll();
+
+	request.onsuccess = (function(event) {
+	  resolve(event.target.result);
+	})
+	
+	request.onerror = (function(event) { reject(event.target.error) });
+  })
+}
+
+function tasksListItems(tasks) {
+  return tasks.map(task => taskItem(task));
+}
+
+function loadAndDisplayTasks(taskListElement) {
+  const request = indexedDB.open(dbName);
+  let db;
+
+
+  request.onblocked = () => {
+	console.warn("Database open is blocked by another open connection.");
+  };
+  
+  request.onupgradeneeded = function() {
+	const db = request.result;
+	const store = db.createObjectStore(objectStoreName, { keyPath: idKeyPathName, autoIncrement: true });
+	const createdAtIndex = store.createIndex("by_created_at", "createdAt");
+
+	// remove later
+	store.put({task: "test task 1", createdAt: Date.now()});
+	store.put({task: "test task 2", createdAt: Date.now()});
+	store.put({task: "test task 3", createdAt: Date.now()});
+  };
+
+  request.onerror = function(event) {
+	console.error(event.target.error);
+	taskListElement
+  }
+  
+  request.onsuccess = async function(event) {
+	const db = request.result;
+	getTasksData(db).then(data => {
+	  taskListElement.innerHTML = '';
+	  taskListElement.append(...tasksListItems(data));
+	}).catch(error => {console.error(error)})
+	
+  };
+}
+
+if (targetHostsList.find(str => urlsEqual(hostname, str))) {
+//if (true) {
   headerText = "Hey, forget to do something?"
   text = "here's the list of incopleete tasks you have:"
   const bgColor = "#000d";
@@ -86,7 +161,6 @@ if (true) {
   messageText.textContent = text;
   messageText.style.marginBottom = "8px";
   
-  const taskItems = ["task 1", "task 2", "task 3"].map(task => taskItem(task));
   
   const taskList = document.createElement("ul");
   Object.assign(taskList.style, {
@@ -95,8 +169,9 @@ if (true) {
 	flexDirection: "column",
 	gap: "4px",
   });
-  
-  taskList.append(...taskItems);
+
+  loadAndDisplayTasks(taskList);
+  // taskList.append(...taskItems);
 
   messageBox.appendChild(closeButton(popup), 3000);
   messageBox.appendChild(messageHeader);
