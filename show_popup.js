@@ -93,8 +93,59 @@ async function displayWidget() {
   }   
 }
 
+function noTasksLabel() {
+  const container = document.createElement("div");
+  container.textAlign = 'center';
+  const header = document.createElement("h3");
+  header.textContent = "There is actually no tasks!"
+  const suggestion = document.createElement("p");
+  suggestion.textContent = "You can enjoy scrolling the web. Yet it would be nice to add tasks in the extension menu to not waste your precious time.";
+  container.append(header, suggestion);
+  return container;
+}
+
+function hidePopup() {
+  if (!popupHandler) return;
+  popupHandler.style.display = "none";
+}
+
+let closingInInterval = null;
+
+function stopClosing() {
+  if (closingInInterval !== null) clearInterval(closingInInterval);
+  closingInInterval = null;
+}
+
+function runClosing(timerEl, timeoutSec) {
+  let closingIn = timeoutSec;
+  closingInInterval = setInterval(() => {
+	if (timerEl) timerEl.textContent = closingIn;
+	closingIn -= 1;
+	if (closingIn <= 0) {
+	  hidePopup();
+	  stopClosing();
+	}
+  }, 1000);
+}
+
 async function loadAndDisplayTasks(taskListElement) {
-  getTasks().then(data => dispalyTasks(taskListElement, data));
+  const tasks = await getTasks();
+  if (tasks.length == 0) {
+	taskListElement.innerHTML = '';
+	taskListElement.appendChild(noTasksLabel())
+
+	const timerLabel = document.createElement("span");
+	timerLabel.textContent = "cosing in ";
+	const timerCountdown = document.createElement("span");
+	const timeoutSec = 5;
+	timerCountdown.textContent = timeoutSec;
+	runClosing(timerCountdown, timeoutSec);
+	timerLabel.appendChild(timerCountdown);
+	taskListElement.appendChild(timerLabel);
+	return;
+  }
+  stopClosing(); // stop closing in case there is any tasks (will do nothing if isn't closing anyway)
+  dispalyTasks(taskListElement, tasks);
 }
 
 function dispalyTasks(taskListElement, tasksData) {
@@ -188,8 +239,7 @@ browser.runtime.onMessage.addListener((message) => {
 	  constructWidget();
 	}
 	if (popupHandler && !message.data.find(item => urlsEqual(hostname, item.url))) {
-	  popupHandler.innerHTML = "";
-	  popupHandler.style.display = "none";
+	  hidePopup();
 	}
 	
 	return {ok: true};
