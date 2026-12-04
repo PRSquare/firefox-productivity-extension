@@ -28,10 +28,19 @@
   "permissions": ["activeTab", "scripting"],
   "host_permissions": ["<all_urls>"],
 
+  "action": {
+	"default_popup": "menu.html#websites-menu"
+  },
+  
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
       "js": ["show_popup.js"]
     }
-  ]
+  ],
+
+  "background": {
+	"scripts": ["background.js"],
+	"type": "module"
+  }
 }

@@ -41,6 +41,9 @@ function connectToDb() {
   })
 }
 
+// TODO: now I
+const tabsPromise = browser.tabs.query({active: true});
+
 let dbPromise = connectToDb();
 
 function getTasks(db) {
@@ -76,7 +79,7 @@ function getWebsites(db) {
 
 function saveTask(db, taskDescription, createdAt) {
   return new Promise(function (resolve, reject) {
-	const tx = db.transaction(tasksStoreName, "readwrtire");
+	const tx = db.transaction(tasksStoreName, "readwrite");
 	const store = tx.objectStore(tasksStoreName);
 	
 	const request = store.put({task: taskDescription, createdAt: createdAt});
@@ -89,10 +92,26 @@ function saveTask(db, taskDescription, createdAt) {
   })
 }
 
+function deleteTask(db, taskId) {
+  return new Promise(function (resolve, reject) {
+	const tx = db.transaction(tasksStoreName, "readwrite");
+	const store = tx.objectStore(tasksStoreName);
+	
+	const request = store.delete(taskId);
+
+	request.onsuccess = (function(event) {
+	  resolve({ok: true});
+	})
+	
+	request.onerror = (function(event) {
+	  reject(event.target.error); // TODO: error handling
+	});
+  })
+}
 
 function saveWebsite(db, url) {
   return new Promise(function (resolve, reject) {
-	const tx = db.transaction(websitesStoreName, "readwrtire");
+	const tx = db.transaction(websitesStoreName, "readwrite");
 	const store = tx.objectStore(websitesStoreName);
 	
 	const request = store.put({url: url});
@@ -106,16 +125,33 @@ function saveWebsite(db, url) {
 }
 
 
+function deleteWebsite(db, websiteId) {
+  return new Promise(function (resolve, reject) {
+	const tx = db.transaction(websitesStoreName, "readwrite");
+	const store = tx.objectStore(websitesStoreName);
+	
+	const request = store.delete(websiteId);
+
+	request.onsuccess = (function(event) {
+	  resolve({ok: true});
+	})
+	
+	request.onerror = (function(event) {
+	  reject(event.target.error); // TODO: error handling
+	});
+  })
+}
+
 browser.runtime.onMessage.addListener(async (message) => {
   const db = await dbPromise;
   
   if (message.type === "getTasks") {
-    const tasks = await getTasks(db).catch(err => { console.log(err); return []; });
+    const tasks = await getTasks(db).catch(err => { console.error(err); return []; });
 	return tasks;
   }
 
   if (message.type === "getWebsites") {
-    const websites = await getWebsites(db).catch(err => { console.log(err); return []; });
+    const websites = await getWebsites(db).catch(err => { console.error(err); return []; });
 	return websites;
   }
 
@@ -125,14 +161,98 @@ browser.runtime.onMessage.addListener(async (message) => {
 	  return new Error("missing task description");
 	}
 	const createdAt = Date.now();
-    return await saveTask(db, taskDescription, createdAt);
+	const result = await saveTask(db, taskDescription, createdAt)
+	  .then(() => {return {ok: true}})
+	  .catch(err => {
+		console.error(err);
+		return {ok: false};
+	  });
+
+	if (result.ok) updateTasks();
+	
+	return result;
   }
 
   if (message.type === "saveWebsite") {
 	const url = message.url;
-	if (!taskDescription) {
+	if (!url) {
 	  return new Error("missing website url");
 	}
-    return await saveWebsite(db, url);
-  }  
+    const result = await saveWebsite(db, url)
+	  .then(() => {return {ok: true}})
+	  .catch(err => {
+		console.error(err);
+		return {ok: false};
+	  });
+
+	if (result.ok) updateWebsites();
+
+	return result;
+  }
+
+  if (message.type === "deleteTask") {
+	const taskId = message.value;
+	if (!taskId) {
+	  return new Error("missing task id");
+	}
+
+    const result = await deleteTask(db, taskId)
+	  .then(() => {return {ok: true}})
+	  .catch(err => {
+		console.error(err);
+		return {ok: false};
+	  });
+
+	if (result.ok) updateTasks();
+
+	return result;
+  }
+
+  if (message.type === "deleteWebsite") {
+	const websiteId = message.value;
+	if (!websiteId) {
+	  return new Error("missing website id");
+	}
+
+    const result = await deleteWebsite(db, websiteId)
+	  .then(() => {return {ok: true}})
+	  .catch(err => {
+		console.error(err);
+		return {ok: false};
+	  });
+
+	if (result.ok) updateWebsites();
+
+	return result;
+  }
 });
+
+async function updateWebsites() {
+  const db = await dbPromise;
+
+  const tabs = await browser.tabs.query({
+	active: true
+  });
+
+  const websites = await getWebsites(db).catch(err => {
+	console.error(err);
+	return null;
+  });
+  
+  tabs.forEach(tab => browser.tabs.sendMessage(tab.id, {type: "updateWebsites", data: websites}));
+}
+
+async function updateTasks() {
+  const db = await dbPromise;
+
+  const tabs = await browser.tabs.query({
+	active: true
+  });
+
+  const tasks = await getTasks(db).catch(err => {
+	console.error(err);
+	return null;
+  });
+  
+  tabs.forEach(tab => browser.tabs.sendMessage(tab.id, {type: "updateTasks", data: tasks}));
+}

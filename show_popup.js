@@ -1,9 +1,18 @@
 const hostname = new URL(window.location.href).host;
+let popupHandler = null;
+
 const targetHostsList = [
   "youtube.com",
   "itch.io"
 ];
 
+function formatDate(timestamp) {
+  const date = new Date(timestamp);
+  const isoString = date.toISOString();
+  return isoString.substring(0, isoString.indexOf("T"));
+}
+
+// TODO: support full path
 function urlsEqual(url1, url2) {
   const cleanUrl1 = url1.replace(/^www./, '');
   const cleanUrl2 = url2.replace(/^www./, '');
@@ -17,8 +26,7 @@ function taskItem(task) {
   const textElement = document.createElement("span");
   textElement.textContent = task.task;
 
-  const createdAt = new Date(task.createdAt);
-  const createdAtText = createdAt.toLocaleTimeString("en-US");
+  const createdAtText = formatDate(task.createdAt);
   const createdAtElement = document.createElement("time");
   createdAtElement.dateTime = createdAtText;
   createdAtElement.textContent = createdAtText;
@@ -61,66 +69,40 @@ function generateId(taskString) {
   return digest("SHA-256", `${Date.now()}:${taskString}`);
 }
 
-const dbName = "productivity";
-const objectStoreName = "tasks";
-const idKeyPathName = "id";
-
-async function getTasksData(db) {
-  return new Promise(function (resolve, reject) {
-	const tx = db.transaction(objectStoreName, "readonly");
-	const store = tx.objectStore(objectStoreName);
-	
-	const request = store.getAll();
-
-	request.onsuccess = (function(event) {
-	  resolve(event.target.result);
-	})
-	
-	request.onerror = (function(event) { reject(event.target.error) });
-  })
-}
-
 function tasksListItems(tasks) {
   return tasks.map(task => taskItem(task));
 }
 
-function loadAndDisplayTasks(taskListElement) {
-  const request = indexedDB.open(dbName);
-  let db;
 
-
-  request.onblocked = () => {
-	console.warn("Database open is blocked by another open connection.");
-  };
-  
-  request.onupgradeneeded = function() {
-	const db = request.result;
-	const store = db.createObjectStore(objectStoreName, { keyPath: idKeyPathName, autoIncrement: true });
-	const createdAtIndex = store.createIndex("by_created_at", "createdAt");
-
-	// remove later
-	store.put({task: "test task 1", createdAt: Date.now()});
-	store.put({task: "test task 2", createdAt: Date.now()});
-	store.put({task: "test task 3", createdAt: Date.now()});
-  };
-
-  request.onerror = function(event) {
-	console.error(event.target.error);
-	taskListElement
-  }
-  
-  request.onsuccess = async function(event) {
-	const db = request.result;
-	getTasksData(db).then(data => {
-	  taskListElement.innerHTML = '';
-	  taskListElement.append(...tasksListItems(data));
-	}).catch(error => {console.error(error)})
-	
-  };
+async function getWebsites() {
+  return await browser.runtime.sendMessage({
+	type: "getWebsites",
+  });
 }
 
-if (targetHostsList.find(str => urlsEqual(hostname, str))) {
-//if (true) {
+async function getTasks() {
+  return await browser.runtime.sendMessage({
+	type: "getTasks",
+  });
+}
+
+async function displayWidget() {
+  const websites = await getWebsites();
+  if (websites.map(record => record.url).find(str => urlsEqual(hostname, str))) {
+	constructWidget();
+  }   
+}
+
+async function loadAndDisplayTasks(taskListElement) {
+  getTasks().then(data => dispalyTasks(taskListElement, data));
+}
+
+function dispalyTasks(taskListElement, tasksData) {
+  taskListElement.innerHTML = '';
+  taskListElement.append(...tasksListItems(tasksData));
+}
+
+function constructWidget() {
   headerText = "Hey, forget to do something?"
   text = "here's the list of incopleete tasks you have:"
   const bgColor = "#000d";
@@ -128,6 +110,9 @@ if (targetHostsList.find(str => urlsEqual(hostname, str))) {
   const borderColor = "#e3e3e3";
   const popUpMessageTextColor = "#f1f1f1";
   const popup = document.createElement("div");
+
+  popupHandler = popup;
+  
   Object.assign(popup.style, {
 	position: "fixed",
 	display: "flex",
@@ -179,4 +164,37 @@ if (targetHostsList.find(str => urlsEqual(hostname, str))) {
   messageBox.appendChild(taskList);
   popup.appendChild(messageBox);
   document.body.appendChild(popup);
+
+  browser.runtime.onMessage.addListener((message) => {
+	if (message.type === "updateTasks") {
+	  if(!message.data) {
+		console.error("updateTasks message: empty data");
+		return {ok: false};
+	  }
+	  dispalyTasks(taskList, message.data);
+	  return {ok: true};
+	}
+  });
 }
+
+browser.runtime.onMessage.addListener((message) => {
+  if (message.type === "updateWebsites") {
+	if(!message.data) {
+	  console.error("updateWebsites message: empty data");
+	  return {ok: false};
+	}
+	
+	if (!popupHandler && message.data.find(item => urlsEqual(hostname, item.url))) {
+	  constructWidget();
+	}
+	if (popupHandler && !message.data.find(item => urlsEqual(hostname, item.url))) {
+	  popupHandler.innerHTML = "";
+	  popupHandler.style.display = "none";
+	}
+	
+	return {ok: true};
+  }
+});
+
+
+displayWidget();
