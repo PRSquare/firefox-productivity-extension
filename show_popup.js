@@ -9,7 +9,8 @@ function formatDate(timestamp) {
 
 function urlsEqual(curUrl, targetUrl) {
   const targetUrlFormated = targetUrl.replace(/https?:\/\//, '').replace(/^www./, '');
-  const curUrlFormated = curUrl.replace(/^www./, '').replace(/https?:\/\//, '').substring(0, targetUrlFormated.length); // if target url includes path cut current string to the appropriate length
+  const curUrlFormated = curUrl.replace(/https?:\/\//, '').replace(/^www./, '').substring(0, targetUrlFormated.length); // if target url includes path cut current string to the appropriate length
+  
   return targetUrlFormated == curUrlFormated;
 }
 
