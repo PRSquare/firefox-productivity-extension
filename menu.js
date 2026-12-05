@@ -115,7 +115,7 @@ async function handleAddTask() {
 	  return;
 	}
 
-	const result = await saveTask(task);2
+	const result = await saveTask(task);
 	if (!result.ok) {
 	  console.error(result);
 	  tasksMenuShowMessage("failed to add url", msgTypeError);
@@ -173,14 +173,59 @@ async function deleteTask(taskId) {
   });
 }
 
+function textScroller(text, maxLen, updateTimeout, fullCircleDelay) {
+  const el = document.createElement('span');
+  el.className = 'text-scorller';
+  
+  if (text.length < maxLen) {
+	el.textContent = text;
+	return el;
+  }
+  
+  el.textContent = text.substring(0, maxLen - 3) + '...';
+
+  let updInterval = null;
+  let onPause = false;
+  let onPauseTimeout = null;
+  let offset = 0;
+  el.addEventListener('mouseover', () => {
+	if(updInterval != null) return;
+	
+	updInterval = setInterval(() => {
+	  if (onPause) return;
+	  const startPos = offset;
+	  const endPos = maxLen + offset;
+	  const numSpaces = endPos > text.length ? endPos - text.length : 0;
+	  const textToDisplay = text.substring(startPos, endPos) + ' '.repeat(numSpaces);
+	  el.textContent = textToDisplay;
+	  offset += 1;
+	  if (numSpaces >= maxLen) {
+		offset = 1;
+		onPause = true;
+		el.textContent = text.substring(0, maxLen);
+		onPauseTimeout = setTimeout(() => {onPause = false;}, fullCircleDelay);
+	  }
+	}, updateTimeout);
+  });
+  
+  el.addEventListener('mouseleave', () => {
+	clearInterval(updInterval);
+	clearTimeout(onPauseTimeout);
+	onPauseTimeout = null;
+	updInterval = null;
+	offset = 0;
+	onPause = false;
+	el.textContent = text.substring(0, maxLen - 3) + '...';
+  });
+
+  return el;
+}
+
 function websiteListItem(data) {
   const container = document.createElement("div");
-  container.style.display = "flex";
-  container.style.justifyContent = "space-between";
-  container.style.gap = "4px"
-
-  const label = document.createElement("span");
-  label.textContent = data.url;
+  container.className = 'list-element-container';
+  
+  const label = textScroller(data.url, 32, 200, 2000);
   
   const del = document.createElement("img");
   del.src = browser.runtime.getURL("icons/trash-bin.svg");
@@ -204,18 +249,12 @@ function websiteListItem(data) {
 
 function taskListItem(data) {
   const container = document.createElement("div");
-  container.style.display = "flex";
-  container.style.justifyContent = "space-between";
-  container.style.gap = "4px"
+  container.className = 'list-element-container';
 
   const taskContainer = document.createElement("div");
-  taskContainer.style.display = "flex";
-  taskContainer.style.justifyContent = "space-between";
-  taskContainer.style.flexGrow = 1;
-  container.style.gap = "4px"
-  
-  const label = document.createElement("span");
-  label.textContent = data.task;
+  container.className = 'task-list-element-container';
+
+  const label = textScroller(data.task, 32, 200, 2000);
   
   const createdAtText = formatDate(data.createdAt);
   const time = document.createElement("time");
@@ -232,7 +271,7 @@ function taskListItem(data) {
 	const result = await deleteTask(data.id);
 	if (!result.ok) {
 	  console.error(result);
-	  ("failed to remove task", msgTypeError);
+	  tasksMenuShowMessage("failed to remove task", msgTypeError);
 	}
 	await updateTasksList();
   });

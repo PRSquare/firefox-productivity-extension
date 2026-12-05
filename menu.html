@@ -17,8 +17,6 @@
 	  <div class="message" id="add-website-msg"></div>
 	  <span>bad websites:</span>
 	  <div class="items-list" id="websites-list">
-		<span>www.google.com</span>
-		<span>www.yandex.ru</span>
 	  </div>
 	</div>
 	<div id="tasks-menu" class="tab-content">
@@ -27,8 +25,6 @@
 	  <div id="add-task-msg" class="message"></div>
 	  <span>active tasks:</span>
 	  <div id="tasks-list" class="items-list">
-		<span>Wash dishes</span>
-		<span>Do laundry</span>
 	  </div>
 	</div>
 
@@ -42,6 +38,8 @@
 
 	  body {
 		  padding: 8px;
+		  min-width: 280px;
+		  min-height: 100px;
 	  }
 	  
 	  #title {
@@ -100,6 +98,25 @@
 		  display: flex;
 		  flex-direction: column;
 		  padding: 2px 4px;
+	  }
+	  
+	  .text-scorller {
+		  white-space: pre;
+		  overflow: hidden;
+		  min-width: 0;
+	  }
+	  
+	  .list-element-container {
+		  display: flex;
+		  justify-content: space-between;
+		  gap: 4px;
+	  }
+	  
+	  .task-list-element-container {
+		  display: flex;
+		  flex-grow: 1;
+		  justify-content: space-between;
+		  gap: 4px;
 	  }
 	</style>
   </body>

@@ -238,8 +238,8 @@ async function updateWebsites() {
 	console.error(err);
 	return null;
   });
-  
-  tabs.forEach(tab => browser.tabs.sendMessage(tab.id, {type: "updateWebsites", data: websites}));
+
+  tabs.forEach(tab => browser.tabs.sendMessage(tab.id, {type: "updateWebsites", data: websites}).catch(() => null)); // retrn null to avoid "could not establish connection" error when pop-up is not shown
 }
 
 async function updateTasks() {
@@ -253,6 +253,6 @@ async function updateTasks() {
 	console.error(err);
 	return null;
   });
-  
-  tabs.forEach(tab => browser.tabs.sendMessage(tab.id, {type: "updateTasks", data: tasks}));
+
+  tabs.forEach(tab => browser.tabs.sendMessage(tab.id, {type: "updateTasks", data: tasks}).catch(() => null)); // retrn null to avoid "could not establish connection" error when pop-up is not shown
 }

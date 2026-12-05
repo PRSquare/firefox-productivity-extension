@@ -1,11 +1,6 @@
 const hostname = window.location.href;
 let popupHandler = null;
 
-const targetHostsList = [
-  "youtube.com",
-  "itch.io"
-];
-
 function formatDate(timestamp) {
   const date = new Date(timestamp);
   const isoString = date.toISOString();
@@ -64,14 +59,9 @@ function closeButton(popUp, delay) {
   return el;
 }
 
-function generateId(taskString) {
-  return digest("SHA-256", `${Date.now()}:${taskString}`);
-}
-
 function tasksListItems(tasks) {
   return tasks.map(task => taskItem(task));
 }
-
 
 async function getWebsites() {
   return await browser.runtime.sendMessage({
@@ -206,7 +196,6 @@ function constructWidget() {
   });
 
   loadAndDisplayTasks(taskList);
-  // taskList.append(...taskItems);
 
   messageBox.appendChild(closeButton(popup), 3000);
   messageBox.appendChild(messageHeader);
