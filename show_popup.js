@@ -1,4 +1,4 @@
-const hostname = new URL(window.location.href).host;
+const hostname = window.location.href;
 let popupHandler = null;
 
 const targetHostsList = [
@@ -12,11 +12,10 @@ function formatDate(timestamp) {
   return isoString.substring(0, isoString.indexOf("T"));
 }
 
-// TODO: support full path
-function urlsEqual(url1, url2) {
-  const cleanUrl1 = url1.replace(/^www./, '');
-  const cleanUrl2 = url2.replace(/^www./, '');
-  return cleanUrl1 == cleanUrl2;
+function urlsEqual(curUrl, targetUrl) {
+  const targetUrlFormated = targetUrl.replace(/https?:\/\//, '').replace(/^www./, '');
+  const curUrlFormated = curUrl.replace(/^www./, '').replace(/https?:\/\//, '').substring(0, targetUrlFormated.length); // if target url includes path cut current string to the appropriate length
+  return targetUrlFormated == curUrlFormated;
 }
 
 function taskItem(task) {
@@ -88,9 +87,9 @@ async function getTasks() {
 
 async function displayWidget() {
   const websites = await getWebsites();
-  if (websites.map(record => record.url).find(str => urlsEqual(hostname, str))) {
+  if (websites.find(target => urlsEqual(hostname, target.url))) {
 	constructWidget();
-  }   
+  }
 }
 
 function noTasksLabel() {
