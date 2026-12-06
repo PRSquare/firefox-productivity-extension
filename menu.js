@@ -282,6 +282,13 @@ function taskListItem(data) {
   return container;
 }
 
+function emptyListItem(text) {
+  const label = document.createElement('span');
+  label.className = 'empty-list-item';
+  label.textContent = text;
+  return label;
+}
+
 async function updateWebsitesList() {
   if (!websitesList) {
 	console.error("no #websites-list element");
@@ -289,7 +296,11 @@ async function updateWebsitesList() {
   }
   const websites = await getWebsites().then(websites => websites.map(websiteListItem));
   websitesList.innerHTML = '';
-  websitesList.append(...websites);
+  if (websites.length == 0) {
+	websitesList.append(emptyListItem('no active websites'));
+  } else {
+	websitesList.append(...websites);
+  }
 }
 
 async function updateTasksList() {
@@ -298,8 +309,13 @@ async function updateTasksList() {
 	return;
   }
   const tasks = await getTasks().then(tasks => tasks.map(taskListItem));
+  console.log(tasks);
   tasksList.innerHTML = '';
-  tasksList.append(...tasks);
+  if (tasks.length == 0) {
+	tasksList.append(emptyListItem('no active tasks'));
+  } else {
+	tasksList.append(...tasks);
+  }
 }
 
 async function init() {

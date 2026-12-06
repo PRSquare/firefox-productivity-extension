@@ -2,6 +2,7 @@
 	--primary-bg-color: #222;
 	--secondary-bg-color: #2f2f2f;
 	--text-color: #ffffff;
+	--secondary-text-color: #aaa;
 	--button-color: #8E1523;
 	--borders-color: #fff;
 }
@@ -111,4 +112,11 @@ body {
 	display: flex;
 	justify-content: space-between;
 	gap: 4px;
+}
+
+.empty-list-item {
+	width: 100%;
+	color: var(--secondary-text-color);
+	font-style: italic;
+	text-align: center;
 }
