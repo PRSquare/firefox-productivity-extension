@@ -29,18 +29,18 @@
   "host_permissions": ["<all_urls>"],
 
   "action": {
-	"default_popup": "menu.html#websites-menu"
+	"default_popup": "src/menu/menu.html#websites-menu"
   },
   
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["show_popup.js"]
+      "js": ["src/popup/show_popup.js"]
     }
   ],
 
   "background": {
-	"scripts": ["background.js"],
+	"scripts": ["src/background/background.js"],
 	"type": "module"
   }
 }
