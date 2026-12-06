@@ -1,36 +1,41 @@
 <!doctype html>
 <html>
   <head>
+	<meta charset="utf-8"/>
 	<link rel="stylesheet" href="menu.css"/>
   </head>
   <body>
-	<h1 id="title">Productivity add-on</h1>
+	<h1 id="title" class='t'>Productivity extension</h1>
 	<div id="menu">
-      <a href="#websites-menu">Webistes</a>
+      <a href="#websites-menu" class='t'>Websites</a>
 	  <div id="bar-vl"></div>
-      <a href="#tasks-menu">Tasks</a>
+      <a href="#tasks-menu" class='t'>Tasks</a>
 	</div>
 	<div id="websites-menu" class="tab-content">
-	  <input type="text" class="first-input" id="website-url-input" name="website-url-input" placeholder="Enter the website url"/>
+	  <input type="text" class="first-input t" id="website-url-input" name="website-url-input" placeholder="Enter the website url"/>
 	  <div id="full-path-menu">
 		<input type="checkbox" id="full-url-path" name="full-url-path"/>
-		<span id="full-url-path-label">Match full path</span>
+		<span id="full-url-path-label" class='t'>Match full path</span>
 	  </div>
-	  <input type="button" class="input-button" id="add-website" name="add-website" value="Add website"/>
+	  <button class="input-button t" id="add-website">Add website</button>
+	  <span class='t'>bad websites</span>
+	  <div class="items-list" id="websites-list"></div>
 	  <div class="message" id="add-website-msg"></div>
-	  <span>bad websites:</span>
-	  <div class="items-list" id="websites-list">
-	  </div>
 	</div>
 	<div id="tasks-menu" class="tab-content">
-	  <input type="textarea" id="task-input" class="first-input" name="task-input" placeholder="Task description"/>
-	  <input type="button" id="add-task" class="input-button" name="add-task" value="Add task"/>
+	  <input type="textarea" id="task-input" class="first-input t" name="task-input" placeholder="Task description"/>
+	  <button id="add-task" class="input-button t">Add task</button>
+	  <span class='t'>active tasks</span>
+	  <div id="tasks-list" class="items-list"></div>
 	  <div id="add-task-msg" class="message"></div>
-	  <span>active tasks:</span>
-	  <div id="tasks-list" class="items-list">
-	  </div>
 	</div>
-
+	<div id='settings-button-container'>
+	  <a id='settings-button' href="settings.html" target="_blank" class='t'>Settings</a>
+	</div>
+	
+	<script src="background-interactions.js"></script>
+	<script src="translation.js"></script>
+	<script src="theme.js"></script>
 	<script src="menu.js"></script>
   </body>
 </html>

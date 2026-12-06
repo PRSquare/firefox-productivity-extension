@@ -1,3 +1,21 @@
+const translationEng = new Map ([
+  ['no-tasks', 'There is actually no tasks!'],
+  ['enjoy-web', 'You can enjoy scrolling the web. Yet it would be nice to add tasks in the extension menu to not waste your precious time.'],
+  ['cosing-in', 'closing in '],
+  ['forget-to-do', "Hey, forget to do something?"],
+  ['heres-list', "here's the list of incopleete tasks you have:"],
+]);
+
+const translationRus = new Map ([
+  ['no-tasks', 'Ничего себе, все задачи сделаны!'],
+  ['enjoy-web', 'Наслаждайся сколлингом. Но было бы неплохо добавить несколько задач чтобы не тратить попусту своё драгоценное время.'],
+  ['cosing-in', 'закроюсь через '],
+  ['forget-to-do', "Эй, ты забыл кое-что сделать."],
+  ['heres-list', "Вот список задач, которые нужно закончить:"],
+]);
+
+let t = translationEng;
+
 const hostname = window.location.href;
 let popupHandler = null;
 
@@ -76,10 +94,31 @@ async function getTasks() {
   });
 }
 
+async function getSetting(name) {
+  return await browser.runtime.sendMessage({
+	type: "getSetting",
+	name: name
+  });
+}
+
+
 async function displayWidget() {
+  const showWhenNoTasks = await getSetting('show-when-no-tasks').then(data => data.value);
+  const lang = await getSetting('language').then(data => data.value);
+  console.log(lang);
+  
+  switch (lang) {
+  case 'eng':
+	t = translationEng;
+	break;
+  case 'rus':
+	t = translationRus;
+	break;
+  }
+  
   const websites = await getWebsites();
   if (websites.find(target => urlsEqual(hostname, target.url))) {
-	constructWidget();
+	constructWidget(showWhenNoTasks);
   }
 }
 
@@ -87,9 +126,9 @@ function noTasksLabel() {
   const container = document.createElement("div");
   container.textAlign = 'center';
   const header = document.createElement("h3");
-  header.textContent = "There is actually no tasks!"
+  header.textContent = t.get('no-tasks')
   const suggestion = document.createElement("p");
-  suggestion.textContent = "You can enjoy scrolling the web. Yet it would be nice to add tasks in the extension menu to not waste your precious time.";
+  suggestion.textContent = t.get('enjoy-web');
   container.append(header, suggestion);
   return container;
 }
@@ -118,14 +157,14 @@ function runClosing(timerEl, timeoutSec) {
   }, 1000);
 }
 
-async function loadAndDisplayTasks(taskListElement) {
-  const tasks = await getTasks();
+async function constructTasksList(taskListElement, tasks) {
+  console.log(tasks);
   if (tasks.length == 0) {
 	taskListElement.innerHTML = '';
 	taskListElement.appendChild(noTasksLabel())
 
 	const timerLabel = document.createElement("span");
-	timerLabel.textContent = "cosing in ";
+	timerLabel.textContent = t.get('cosing-in');
 	const timerCountdown = document.createElement("span");
 	const timeoutSec = 5;
 	timerCountdown.textContent = timeoutSec;
@@ -135,17 +174,17 @@ async function loadAndDisplayTasks(taskListElement) {
 	return;
   }
   stopClosing(); // stop closing in case there is any tasks (will do nothing if isn't closing anyway)
-  dispalyTasks(taskListElement, tasks);
+  displayTasks(taskListElement, tasks);
 }
 
-function dispalyTasks(taskListElement, tasksData) {
+function displayTasks(taskListElement, tasksData) {
   taskListElement.innerHTML = '';
   taskListElement.append(...tasksListItems(tasksData));
 }
 
-function constructWidget() {
-  headerText = "Hey, forget to do something?"
-  text = "here's the list of incopleete tasks you have:"
+async function constructWidget(showWhenNoTasks) {  
+  headerText = t.get('forget-to-do');
+  text = t.get('heres-list');
   const bgColor = "#000d";
   const popUpMessageBgColor = "#212121";
   const borderColor = "#e3e3e3";
@@ -196,7 +235,14 @@ function constructWidget() {
 	gap: "4px",
   });
 
-  loadAndDisplayTasks(taskList);
+  const tasks = await getTasks();
+
+  if (tasks.length == 0 && !showWhenNoTasks) {
+	popup.style.display = none;
+	return;
+  }
+  
+  constructTasksList(taskList, tasks);
 
   messageBox.appendChild(closeButton(popup), 3000);
   messageBox.appendChild(messageHeader);
@@ -211,7 +257,7 @@ function constructWidget() {
 		console.error("updateTasks message: empty data");
 		return {ok: false};
 	  }
-	  dispalyTasks(taskList, message.data);
+	  displayTasks(taskList, message.data);
 	  return {ok: true};
 	}
   });

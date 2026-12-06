@@ -1,7 +1,11 @@
 const dbName = "productivity";
 const dbVersion = 1;
 const tasksStoreName = "tasks";
+const tasksStoreCreatedAtIndexName = "by_created_at";
 const websitesStoreName = "websites";
+const websitesStoreUrlIndexName = "by_url";
+const settingsStoreName = "settings";
+const settingsStoreNameIndexName = "by_name";
 const idKeyPathName = "id";
 
 function connectToDb() {
@@ -16,18 +20,17 @@ function connectToDb() {
 	request.onupgradeneeded = function() {
 	  const db = request.result;
 	  const store = db.createObjectStore(tasksStoreName, { keyPath: idKeyPathName, autoIncrement: true });
-	  const createdAtIndex = store.createIndex("by_created_at", "createdAt");
+	  const createdAtIndex = store.createIndex(tasksStoreCreatedAtIndexName, "createdAt");
 
 	  const websitesStore = db.createObjectStore(websitesStoreName, { keyPath: idKeyPathName, autoIncrement: true });
-	  const createdUrlIndex = websitesStore.createIndex("by_url", "url", { unique: true });
+	  const createdUrlIndex = websitesStore.createIndex(websitesStoreUrlIndexName, "url", { unique: true });
 
-	  // remove later
-	  store.put({task: "test task 1", createdAt: Date.now()});
-	  store.put({task: "test task 2", createdAt: Date.now()});
-	  store.put({task: "test task 3", createdAt: Date.now()});
+	  const settingsStore = db.createObjectStore(settingsStoreName, { keyPath: idKeyPathName, autoIncrement: true });
+	  const settingNameIndex = settingsStore.createIndex(settingsStoreNameIndexName, "name");
 
-	  websitesStore.put({url: "youtube.com"});
-	  websitesStore.put({url: "itch.io"});
+	  settingsStore.put({name: "theme", value: "dark"});
+	  settingsStore.put({name: "show-when-no-tasks", value: true});
+	  settingsStore.put({name: "language", value: 'eng'});
 	};
 
 	request.onerror = function(event) {
@@ -41,7 +44,6 @@ function connectToDb() {
   })
 }
 
-// TODO: now I
 const tabsPromise = browser.tabs.query({active: true});
 
 let dbPromise = connectToDb();
@@ -75,6 +77,63 @@ function getWebsites(db) {
 	
 	request.onerror = (function(event) { reject(event.target.error) });
   })
+}
+
+function getSettings(db) {
+  return new Promise(function (resolve, reject) {
+	const tx = db.transaction(settingsStoreName, "readonly");
+	const store = tx.objectStore(settingsStoreName);
+	
+	const request = store.getAll();
+
+	request.onsuccess = (function(event) {
+	  resolve(event.target.result);
+	})
+	
+	request.onerror = (function(event) { reject(event.target.error) });
+  })
+}
+
+function getSetting(db, name) {
+  return new Promise(function (resolve, reject) {
+	if (!name) {
+	  reject(new Error("no name parameter"))
+	}
+	const tx = db.transaction(settingsStoreName, "readonly");
+	const store = tx.objectStore(settingsStoreName);
+	const index = store.index(settingsStoreNameIndexName);
+	
+	const request = index.get(name);
+
+	request.onsuccess = (function(event) {
+	  resolve(event.target.result);
+	});
+	
+	request.onerror = (function(event) {
+	  reject(event.target.error)
+	});
+  })
+}
+
+function setSetting(db, name, value) {
+  return getSetting(db, name).then(data => {
+	if (!data) throw new Error('missing data');
+	data.value = value;
+
+	const tx = db.transaction(settingsStoreName, "readwrite");
+	const store = tx.objectStore(settingsStoreName);
+		
+	const request = store.put(data);
+
+	
+	request.onsuccess = (function(event) {
+	  return event.target.result;
+	});
+	
+	request.onerror = (function(event) {
+	  throw event.target.error;
+	});	
+  });
 }
 
 function saveTask(db, taskDescription, createdAt) {
@@ -137,7 +196,7 @@ function deleteWebsite(db, websiteId) {
 	})
 	
 	request.onerror = (function(event) {
-	  reject(event.target.error); // TODO: error handling
+	  reject(event.target.error);
 	});
   })
 }
@@ -153,6 +212,34 @@ browser.runtime.onMessage.addListener(async (message) => {
   if (message.type === "getWebsites") {
     const websites = await getWebsites(db).catch(err => { console.error(err); return []; });
 	return websites;
+  }
+
+  if (message.type === "getSettings") {
+	const settings = await getSettings(db).catch(err => { console.error(err); return []; });
+	return settings;
+  }
+
+  if (message.type === "getSetting") {
+	if (!message.name) {
+	  return null;
+	}
+	return await getSetting(db, message.name);
+  }
+
+  if (message.type === "setSetting") {
+	if (!message.name) {
+	  return {
+		ok: false,
+		reason: 'missing name',
+	  }
+	}
+	if (message.value === undefined) {
+	  return {
+		ok: false,
+		reason: 'missing value',
+	  }
+	}
+	return await setSetting(db, message.name, message.value).then(() => {return {ok: true}}).catch((err) => {return {ok: false, reason: err}});
   }
 
   if (message.type === "saveTask") {

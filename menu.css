@@ -15,6 +15,10 @@ body {
 	min-height: 100px;
 }
 
+button {
+	white-space: pre;
+}
+
 #title {
 	font-size: 16px;
 	font-weight: bold;
@@ -93,7 +97,6 @@ body {
 	background: var(--secondary-bg-color);
 }
 
-
 .text-scorller {
 	white-space: pre;
 	overflow: hidden;
@@ -119,4 +122,17 @@ body {
 	color: var(--secondary-text-color);
 	font-style: italic;
 	text-align: center;
+}
+
+#settings-button-container {
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	margin-top: 8px;
+}
+
+#settings-button {
+	padding: 2px 8px;
+	color: white;
+	cursor: pointer;
 }

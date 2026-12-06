@@ -1,0 +1,149 @@
+:root {
+	--primary-bg-color: #222;
+	--secondary-bg-color: #2f2f2f;
+	--text-color: #ffffff;
+	--secondary-text-color: #aaa;
+	--button-color: #8E1523;
+	--borders-color: #fff;
+}
+
+body {
+	background: var(--primary-bg-color);
+	color: var(--text-color);
+	padding-left: 24px;
+}
+
+button {
+	white-space: pre;
+}
+
+hr {
+	margin-top: 24px;
+	display: hidden;
+}
+
+#title {
+	display: flex;
+	gap: 24px;
+	align-items: center;
+}
+
+.partition-title::before {
+	content: "* ";
+}
+
+.main-settings {
+	display: grid;
+	gap: 4px 24px;
+	grid-template-columns: 1fr 1fr;
+	width: min-content;
+}
+
+.main-settings .setting-name {
+	white-space: pre;
+}
+
+.menu {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+#theme-setting {
+	display: flex;
+	border: 1px solid var(--borders-color);
+	border-radius: 4px;
+}
+
+#theme-setting div {
+	cursor: pointer;
+	text-align: center;
+}
+
+#theme-dark-button {
+	border-right: 1px solid var(--borders-color);
+	padding: 4px 12px;
+	background: #222;
+	color: #fff;
+}
+
+#theme-light-button {
+	padding: 4px 12px;
+	background: #fff;
+	color: #222;
+}
+
+#language-select {
+	background: var(--primary-bg-color);
+	color: var(--text-color);
+	border: 1px solid var(--borders-color);
+	border-radius: 4px;
+	padding: 4px 8px;
+}
+
+.message {
+	display: none;
+}
+
+#full-path-menu {
+	display: flex;
+	justify-content: start;
+	align-items: center;
+}
+
+#full-url-path-label {
+	font-size: 12px;
+}
+.first-input {
+	background: var(--primary-bg-color);
+	color: var(--text-color);
+	border-radius: 4px;
+	width: 400px;
+}
+
+.input-button {
+	width: content;
+	padding: 2px 8px;
+	background: var(--primary-bg-color);
+	color: var(--text-color);
+	border-radius: 4px;
+}
+
+.items-list {
+	border: solid 1px var(--borders-color);
+	border-radius: 4px;
+	display: flex;
+	flex-direction: column;
+	padding: 2px 4px;
+	width: 50%;
+}
+.items-list :hover {
+	background: var(--secondary-bg-color);
+}
+
+.text-scorller {
+	white-space: pre;
+	overflow: hidden;
+	min-width: 0;
+}
+
+.list-element-container {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	gap: 4px;
+}
+
+.task-list-element-container {
+	width: 95%;
+	display: flex;
+	justify-content: space-between;
+	gap: 4px;
+}
+
+.empty-list-item {
+	width: 100%;
+	color: var(--secondary-text-color);
+	font-style: italic;
+	text-align: center;
+}

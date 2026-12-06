@@ -11,6 +11,11 @@ const messageBoxes = document.querySelectorAll(".message");
 const websitesList = document.querySelector("#websites-list");
 const tasksList = document.querySelector("#tasks-list");
 
+let maxScrollTextLen = 32;
+try {
+  maxScrollTextLen = getMaxScrollTexLen();
+} catch (err) {}
+
 function showMessageBoxes() {
   messageBoxes.forEach(mb => mb.style.display = "block");
 }
@@ -81,7 +86,7 @@ function websiteMenuShowMessage(msg, type, delay=3000) {
 
 async function handleAddWebsite() {
   try {
-	const urlString = websiteUrlInput.value;
+	const urlString = websiteUrlInput.value.match(/^https?:\/\//) ? websiteUrlInput.value : `https://${websiteUrlInput.value}`;
 	const url = new URL(urlString);
 	const doIncludePath = websiteFullPathCheckbox.checked;
 
@@ -95,6 +100,8 @@ async function handleAddWebsite() {
 	}
 
 	updateWebsitesList();
+	websiteUrlInput.value = '';
+	
 	
 	websiteMenuShowMessage("url added to badies list", msgTypeSuccess);
   } catch (err) {
@@ -125,52 +132,13 @@ async function handleAddTask() {
 	updateTasksList();
 	
 	tasksMenuShowMessage("task added", msgTypeSuccess);
+
+	taskInput.value = '';
 	
   } catch (err) {
 	tasksMenuShowMessage("unknown error", msgTypeError);
 	console.error(err);
   }
-}
-
-async function getWebsites() {
-  return await browser.runtime.sendMessage({
-	type: "getWebsites",
-  });
-}
-
-async function getTasks() {
-  return await browser.runtime.sendMessage({
-	type: "getTasks",
-  });
-}
-
-async function saveWebsite(url) {
-  return await browser.runtime.sendMessage({
-	type: "saveWebsite",
-	url: url,
-  });
-}
-
-async function saveTask(description) {
-  return await browser.runtime.sendMessage({
-	type: "saveTask",
-	value: description,
-  });
-}
-
-
-async function deleteWebsite(websiteId) {
-  return await browser.runtime.sendMessage({
-	type: "deleteWebsite",
-	value: websiteId,
-  });
-}
-
-async function deleteTask(taskId) {
-  return await browser.runtime.sendMessage({
-	type: "deleteTask",
-	value: taskId,
-  });
 }
 
 function textScroller(text, maxLen, updateTimeout, fullCircleDelay) {
@@ -224,8 +192,8 @@ function textScroller(text, maxLen, updateTimeout, fullCircleDelay) {
 function websiteListItem(data) {
   const container = document.createElement("div");
   container.className = 'list-element-container';
-  
-  const label = textScroller(data.url, 32, 200, 2000);
+
+  const label = textScroller(data.url, maxScrollTextLen, 200, 2000);
   
   const del = document.createElement("img");
   del.src = browser.runtime.getURL("icons/trash-bin.svg");
@@ -254,7 +222,7 @@ function taskListItem(data) {
   const taskContainer = document.createElement("div");
   taskContainer.className = 'task-list-element-container';
 
-  const label = textScroller(data.task, 32, 200, 2000);
+  const label = textScroller(data.task, maxScrollTextLen, 200, 2000);
   
   const createdAtText = formatDate(data.createdAt);
   const time = document.createElement("time");
@@ -309,7 +277,6 @@ async function updateTasksList() {
 	return;
   }
   const tasks = await getTasks().then(tasks => tasks.map(taskListItem));
-  console.log(tasks);
   tasksList.innerHTML = '';
   if (tasks.length == 0) {
 	tasksList.append(emptyListItem('no active tasks'));
@@ -318,10 +285,21 @@ async function updateTasksList() {
   }
 }
 
+function updateTheme() {
+  getSetting('theme').then(data => setTheme(data.value));
+}
+
+function updateLang() {
+  getSetting('language').then(data => translateAll(data.value));
+}
+
 async function init() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  websiteUrlInput.value = tab.url;
+  if (tab.url.includes('http')) websiteUrlInput.value = tab.url;
 
+  updateTheme();
+  updateLang();
+  
   updateWebsitesList();
   updateTasksList();
 }
