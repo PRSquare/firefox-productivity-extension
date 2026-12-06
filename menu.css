@@ -1,0 +1,114 @@
+:root {
+	--primary-bg-color: #222;
+	--secondary-bg-color: #2f2f2f;
+	--text-color: #ffffff;
+	--button-color: #8E1523;
+	--borders-color: #fff;
+}
+
+body {
+	background: var(--primary-bg-color);
+	color: var(--text-color); 
+	padding: 8px;
+	min-width: 280px;
+	min-height: 100px;
+}
+
+#title {
+	font-size: 16px;
+	font-weight: bold;
+	width: 100%;
+	text-align: center;
+	margin-bottom: 12px;
+}
+.tab-content {
+	display: none;
+}
+.tab-content:target {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+#menu {
+	display: flex;
+	justify-content: space-around;
+	border: solid 1px var(--borders-color);
+	background: var(--button-color);
+	border-radius: 4px;
+	margin-bottom: 8px;
+}
+
+#menu a {
+	width: 100%;
+	min-width: 100px;
+	text-align: center;
+	color: var(--text-color);
+	background: var(--button-color);
+	text-decoration: none;
+	cursor: pointer;
+	padding: 0 10px;
+}
+
+#bar-vl {
+	background: var(--borders-color);
+	width: 1px;
+}
+
+#full-path-menu {
+	display: flex;
+	justify-content: start;
+	align-items: center;
+}
+
+#full-url-path-label {
+	font-size: 12px;
+}
+
+.message {
+	display: none;
+}
+
+.first-input {
+	background: var(--primary-bg-color);
+	color: var(--text-color);
+	border-radius: 4px;
+}
+
+.input-button {
+	background: var(--primary-bg-color);
+	color: var(--text-color);
+	border-radius: 4px;
+}
+
+.items-list {
+	border: solid 1px var(--borders-color);
+	border-radius: 4px;
+	display: flex;
+	flex-direction: column;
+	padding: 2px 4px;
+}
+.items-list :hover {
+	background: var(--secondary-bg-color);
+}
+
+
+.text-scorller {
+	white-space: pre;
+	overflow: hidden;
+	min-width: 0;
+}
+
+.list-element-container {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	gap: 4px;
+}
+
+.task-list-element-container {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	gap: 4px;
+}

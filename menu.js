@@ -252,7 +252,7 @@ function taskListItem(data) {
   container.className = 'list-element-container';
 
   const taskContainer = document.createElement("div");
-  container.className = 'task-list-element-container';
+  taskContainer.className = 'task-list-element-container';
 
   const label = textScroller(data.task, 32, 200, 2000);
   
