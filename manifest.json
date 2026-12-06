@@ -15,7 +15,7 @@
   },
 
   "icons": {
-	"96": "icons/tmp_emoji_logo.png"
+	"96": "icons/app-icon.png"
   },
   
   "web_accessible_resources": [
